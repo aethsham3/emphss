@@ -1,0 +1,12 @@
+# EMPHSS Bawli Saaj — Netlify configuration
+# No build step: the site is plain HTML + CSS + JavaScript.
+# Publish directory is the package root (this folder).
+
+[build]
+  publish = "."
+  command = ""
+
+# Netlify Forms: the admission form in index.html is detected automatically
+# on deploy (form name: admission-enquiry). Submissions appear in the
+# Netlify dashboard under Forms, and a copy is also saved in the site's
+# Admin Panel → Enquiries (browser localStorage).

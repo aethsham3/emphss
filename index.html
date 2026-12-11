@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Medium Public Higher Secondary School, Bawli Saaj</title>
+<meta name="description" content="English Medium Public Higher Secondary School (EMPHSS), Bawli Saaj, Thanamandi, Rajouri — Nursery to Class 12, JKBOSE. Excellence in Education Since 2002. Admissions Open 2026–27.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="publicView">
+  <div class="topbar"><div class="container">
+    <span>Admissions Open 2026–27 &nbsp;•&nbsp; Nursery to Class 12 &nbsp;•&nbsp; JKBOSE</span>
+    <span>Call: <a href="tel:+919797968278">+91 97979 68278</a> &nbsp;•&nbsp; 8:00 am – 3:00 pm, Mon–Sat</span>
+  </div></div>
+
+  <header class="site"><div class="header-in">
+    <div class="brand">
+      <h1 id="siteName">English Medium Public Higher Secondary School</h1>
+      <p id="siteShort">EMPHSS, Bawli Saaj • Excellence in Education Since 2002</p>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" onclick="toggleMenu()">☰</button>
+    <nav class="main" id="mainNav">
+      <a href="#about" onclick="closeMenu()">About</a>
+      <a href="#gallery" onclick="closeMenu()">Gallery</a>
+      <a href="#notices" onclick="closeMenu()">Notices</a>
+      <a href="#admission" class="cta" onclick="closeMenu()">Apply Now</a>
+      <a href="#admin" onclick="location.hash='#admin';closeMenu();return false;">Admin Panel</a>
+    </nav>
+  </div></header>
+
+  <div class="hero">
+    <img src="assets/building-wide2.jpg" alt="English Medium Public Higher Secondary School building, Bawli Saaj">
+    <div class="hero-text"><div class="container">
+      <h2 id="heroTitle">English Medium Public Higher Secondary School, Bawli Saaj</h2>
+      <p id="heroTag">Excellence in Education Since 2002</p>
+      <p class="motto" id="heroMotto">“Education for Excellence”</p>
+      <a class="btn" href="#admission" id="admissionsBadge">Admissions Open 2026–27</a>
+    </div></div>
+  </div>
+
+  <div class="stats"><div class="container" id="statsBar"></div></div>
+
+  <main class="container">
+    <div id="sectionsWrap"></div>
+
+    <section class="block" id="gallery">
+      <h2>Gallery</h2>
+      <p>Our school campus, Bawli Saaj.</p>
+      <div class="gallery" id="galleryGrid"></div>
+    </section>
+
+    <section class="block" id="notices">
+      <h2>News &amp; Notices</h2>
+      <div id="noticesList"></div>
+    </section>
+
+    <section class="block" id="admission">
+      <h2>Admission Enquiry 2026–27</h2>
+      <p>Admissions are open for Nursery to Class 12. Fill this form and the school office will contact you.</p>
+      <form id="admissionForm" name="admission-enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="admission-enquiry">
+        <p style="display:none"><label>Don’t fill this out if you’re human: <input name="bot-field"></label></p>
+        <label for="studentName">Student Name *</label>
+        <input id="studentName" name="student_name" required>
+        <label for="parentName">Parent / Guardian Name *</label>
+        <input id="parentName" name="parent_name" required>
+        <label for="phone">Phone Number *</label>
+        <input id="phone" name="phone" type="tel" pattern="[0-9+ -]{10,15}" required placeholder="Enter your phone number">
+        <label for="classSelect">Class Applying For *</label>
+        <select id="classSelect" name="class_applying" required></select>
+        <label for="msg">Message</label>
+        <textarea id="msg" name="message" placeholder="Any question for the school office"></textarea>
+        <p><button class="btn" type="submit">Submit Admission Enquiry</button></p>
+        <p class="form-note">On Netlify this form also goes to the Netlify dashboard (Forms → admission-enquiry). A copy is also saved in this site's Admin Panel → Enquiries.</p>
+        <div class="form-ok" id="formOk" style="display:none">Thank you! Your admission enquiry has been received. The school office will contact you.</div>
+      </form>
+    </section>
+
+    <section class="block" id="contact">
+      <h2>Contact Us</h2>
+      <p><b>English Medium Public Higher Secondary School (EMPHSS)</b><br>
+      Bawli Saaj, Thanamandi, Rajouri, Jammu &amp; Kashmir 185212<br>
+      Phone: <a href="tel:+919797968278">+91 97979 68278</a><br>
+      Hours: 8:00 am – 3:00 pm, Monday to Saturday (Sunday Closed)</p>
+    </section>
+  </main>
+
+  <footer class="site"><div class="container">
+    <div class="cols">
+      <div><h3 id="footName">English Medium Public Higher Secondary School</h3><p id="footBoard">Nursery to Class 12 • JKBOSE • Excellence in Education Since 2002</p></div>
+      <div><h3>Leadership</h3><p id="footOwner">Owner: Ahtasham Bhatti<br>School Incharge: Khalid Latief</p></div>
+      <div><h3>Contact</h3><p id="footContact"></p></div>
+    </div>
+    <div class="fine">EMPHSS – Nurturing Minds. Building Futures. • Education for Excellence.</div>
+  </div></footer>
+</div>
+
+<!-- ================= ADMIN PANEL ================= -->
+<div id="adminView">
+  <header class="site"><div class="header-in">
+    <div class="brand"><h1>EMPHSS — Admin Panel</h1><p>School Office • aethsham3@gmail.com</p></div>
+    <nav class="main">
+      <a href="#" onclick="logoutAdmin();return false;">Log out</a>
+      <a href="#" onclick="location.hash='';showPublic();return false;">← View Website</a>
+    </nav>
+  </div></header>
+
+  <main class="container">
+    <div class="admin-box" id="loginBox">
+      <div id="setupBox" style="display:none">
+        <h2>Set up Admin Password</h2>
+        <p>This is the first use. Set the admin password for <b>aethsham3@gmail.com</b>. It is stored only as a salted hash in this browser — it is never written into the website code.</p>
+        <form id="setupForm">
+          <label>New password (at least 6 characters)</label>
+          <input id="setupPass" type="password" required minlength="6">
+          <label>Confirm password</label>
+          <input id="setupPass2" type="password" required minlength="6">
+          <p><button class="btn" type="submit">Set password &amp; log in</button></p>
+        </form>
+      </div>
+      <div id="loginFormBox" style="display:none">
+        <h2>Admin Login</h2>
+        <form id="loginForm">
+          <label>Email</label>
+          <input id="loginEmail" type="email" value="aethsham3@gmail.com" required>
+          <label>Password</label>
+          <input id="loginPass" type="password" required>
+          <p id="loginMsg" style="color:#b3261e;font-family:'Segoe UI',Arial,sans-serif"></p>
+          <p><button class="btn" type="submit">Log in</button></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="admin-box" id="dashboardBox" style="display:none">
+      <h2>School Office Dashboard</h2>
+      <p class="mini">Every change you save here appears on the public website immediately. Use Export JSON to back up all site data.</p>
+      <div class="tabs">
+        <button data-tab="content" class="active" onclick="switchTab('content')">Page Content</button>
+        <button data-tab="gallery" onclick="switchTab('gallery')">Gallery</button>
+        <button data-tab="notices" onclick="switchTab('notices')">Notices</button>
+        <button data-tab="enquiries" onclick="switchTab('enquiries')">Enquiries</button>
+        <button data-tab="stats" onclick="switchTab('stats')">Stats</button>
+        <button data-tab="settings" onclick="switchTab('settings')">Contact &amp; Settings</button>
+        <button data-tab="backup" onclick="switchTab('backup')">Backup &amp; Account</button>
+      </div>
+
+      <div class="tabpane active" id="tab-content">
+        <h3>Edit any section</h3>
+        <div id="contentEditors"></div>
+        <div class="editor"><h4>Add a new section</h4>
+          <label>Section title</label><input id="newSecTitle" placeholder="e.g. Sports Day 2026">
+          <label>Section text</label><textarea id="newSecBody" rows="4" placeholder="Write the section text here"></textarea>
+          <p><button class="btn" onclick="addSection()">Add section</button></p>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-gallery">
+        <h3>Gallery — add a photo with a title</h3>
+        <div class="editor">
+          <label>Photo title</label><input id="newGalTitle" placeholder="e.g. Annual Day 2026">
+          <label>Choose a photo file</label><input type="file" accept="image/*" onchange="addGalleryFromFile(this)">
+          <p class="mini">Photos are stored in this browser (localStorage). For large photos, keep them under ~1 MB each.</p>
+        </div>
+        <div id="galleryEditors"></div>
+      </div>
+
+      <div class="tabpane" id="tab-notices">
+        <h3>Notices</h3>
+        <div id="noticeEditors"></div>
+        <div class="editor"><h4>Add a notice</h4>
+          <label>Title</label><input id="newNotTitle">
+          <label>Text</label><textarea id="newNotBody" rows="3"></textarea>
+          <p><button class="btn" onclick="addNotice()">Publish notice</button></p>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-enquiries">
+        <h3>Admission Enquiries</h3>
+        <div id="enquiriesList"></div>
+      </div>
+
+      <div class="tabpane" id="tab-stats">
+        <h3>Stats (shown in the gold band)</h3>
+        <div id="statsEditors"></div>
+      </div>
+
+      <div class="tabpane" id="tab-settings">
+        <h3>Contact &amp; Settings</h3>
+        <div id="settingsEditors"></div>
+      </div>
+
+      <div class="tabpane" id="tab-backup">
+        <h3>Backup &amp; Account</h3>
+        <p><button class="btn" onclick="exportData()">Export all site data (JSON)</button></p>
+        <label>Import a backup file</label>
+        <input type="file" accept=".json,application/json" onchange="importData(this)">
+        <p><button class="btn danger" onclick="resetData()">Reset website to original content</button></p>
+        <hr>
+        <h3>Change admin password</h3>
+        <form id="changePassForm">
+          <label>Current password</label><input id="curPass" type="password" required>
+          <label>New password</label><input id="newPass" type="password" required minlength="6">
+          <label>Confirm new password</label><input id="newPass2" type="password" required minlength="6">
+          <p><button class="btn" type="submit">Change password</button></p>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
