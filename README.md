@@ -12,10 +12,16 @@ Hours 8:00 am – 3:00 pm Mon–Sat, Sunday Closed. Admissions Open 2026–27.
 
 - `index.html` — the whole website (public site + Admin Panel, `#admin`)
 - `app.js` — all site content (default data) + public rendering + admin logic
-- `styles.css` — ULTRA-MODERN premium design (v2): deep-navy gradients,
-  gold accents, glassmorphism header/cards, soft 3D depth (tilt +
-  parallax), scroll-reveal animations, animated stat counters, sticky
-  glass header, gold scroll-progress bar, mobile-first responsive.
+- `styles.css` — ULTRA-MODERN premium design (v3, GPS-style cinematic):
+  deep-navy gradients, gold accents, glassmorphism header/cards, soft 3D
+  depth (tilt + parallax), scroll-reveal animations, animated stat counters,
+  sticky glass header, gold scroll-progress bar, mobile-first responsive.
+  Plus GPS.edu-style cinematic scroll storytelling: Ken Burns hero zoom,
+  kinetic word-by-word hero typography, text mask reveals, staggered
+  entrances, "Ours to Explore / Learn / Achieve" story chapters with sticky
+  text + parallax photos, a scroll-driven photo collage (one photo opens
+  into a 2×2 collage), background colour transitions (navy → cream → gold),
+  gallery carousel with arrows + dots, and a CSS/SVG EMPHSS shield logo.
   System fonts only — no Google Fonts, no external libraries, no build
   step, so it works perfectly on Netlify.
 - `assets/` — the school's 4 latest photos (copied in, not hotlinked):
@@ -38,11 +44,27 @@ and the Admissions Open 2026–27 notice.
 No fees, streams, email address, computer lab, science lab or CCTV
 were invented — nothing beyond what the owner gave.
 
-## Design (v2 — ultra modern)
+## Design (v3 — GPS-style cinematic scroll storytelling)
 
 - Deep-navy gradient hero with a **clean building photo**
   (`assets/building-wide2.jpg`) — never the poster `banner.jpg` as the
   hero background, so no printed text ever overlaps the title.
+  The hero photo now slowly zooms (Ken Burns), the headline reveals
+  word by word on load, and an animated "Scroll to explore" cue drops
+  down the page.
+- Scroll-story chapters "Ours to Explore / Ours to Learn / Ours to
+  Achieve" (school wording, not GPS's "Hers to") with sticky text,
+  parallax photos and masked heading reveals; the page background
+  colour transitions navy → cream → gold as chapters pass.
+- Scroll-driven photo collage: one campus photo gradually opens into
+  a 2×2 collage of all four school photos as you scroll, with a gold
+  progress bar. The 15 content sections alternate cream / navy / gold
+  themes as you scroll.
+- Gallery is now a swipeable carousel (arrows + dots) as well as the
+  admin-editable grid; stats counters start only when the stats band
+  scrolls into view (600+, 25, 6, 100%).
+- EMPHSS shield-monogram logo (pure inline SVG, navy + gold, "EST. 2002")
+  in the header and admin panel — no external image.
 - Glassmorphism sticky header, gold hamburger menu (☰) on mobile,
   floating glass stat cards that overlap the hero, animated stat
   counters, 3D tilt on stat/gallery cards, mouse parallax on the hero,
@@ -50,7 +72,7 @@ were invented — nothing beyond what the owner gave.
   bar, hover-lift buttons and cards.
 - Mobile-first: stats in 2 columns, gallery 1 column, no overlapping
   text, no horizontal overflow. `prefers-reduced-motion` is respected
-  (animations turn off).
+  (animations turn off, collage shows fully open, chapters unstick).
 
 ## How to deploy to Netlify (drag-and-drop)
 
