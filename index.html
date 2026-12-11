@@ -6,6 +6,9 @@
 <title>English Medium Public Higher Secondary School, Bawli Saaj</title>
 <meta name="description" content="English Medium Public Higher Secondary School (EMPHSS), Bawli Saaj, Thanamandi, Rajouri — Nursery to Class 12, JKBOSE. Excellence in Education Since 2002. Admissions Open 2026–27.">
 <meta name="theme-color" content="#071233">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,7 +22,7 @@
 
   <header class="site" id="siteHeader"><div class="header-in">
     <div class="brand">
-      <span class="logo-badge" aria-hidden="true">E</span>
+      <span class="logo-shield" aria-hidden="true"><svg viewBox="0 0 64 76" width="46" height="54" role="img" aria-label="EMPHSS shield logo"><path d="M32 2 L60 10 V38 C60 56 48 68 32 74 C16 68 4 56 4 38 V10 Z" fill="#0b1f4b" stroke="#c9a227" stroke-width="3"/><path d="M32 8 L54 14 V38 C54 52 44 62 32 67 C20 62 10 52 10 38 V14 Z" fill="none" stroke="#e3c25a" stroke-width="1.2" opacity=".7"/><text x="32" y="38" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="bold" fill="#f0d47c">E</text><text x="32" y="54" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" font-weight="bold" letter-spacing="1.5" fill="#ffffff">EMPHSS</text><text x="32" y="63" text-anchor="middle" font-family="Arial, sans-serif" font-size="5" letter-spacing="1" fill="#e3c25a">EST. 2002</text></svg></span>
       <div>
         <h1 id="siteName">English Medium Public Higher Secondary School</h1>
         <p id="siteShort">EMPHSS, Bawli Saaj • Excellence in Education Since 2002</p>
@@ -27,6 +30,7 @@
     </div>
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
     <nav class="main" id="mainNav">
+      <a href="#story" onclick="closeMenu()">Our Story</a>
       <a href="#about" onclick="closeMenu()">About</a>
       <a href="#gallery" onclick="closeMenu()">Gallery</a>
       <a href="#notices" onclick="closeMenu()">Notices</a>
@@ -56,18 +60,72 @@
         <span class="chip" id="heroChip2">JKBOSE Board</span>
         <span class="chip" id="heroChip3">Admissions Open 2026–27</span>
       </div>
+      <a class="scroll-cue" href="#story" aria-label="Scroll to explore"><span class="scroll-cue-line"></span><span class="scroll-cue-text">Scroll to explore</span></a>
     </div></div>
   </div>
 
   <div class="stats"><div class="container" id="statsBar"></div></div>
+
+  <!-- ===== Cinematic scroll-story: Ours to Explore / Learn / Achieve ===== -->
+  <div class="story" id="story">
+    <section class="chapter reveal" data-theme="navy" id="chapter-explore">
+      <div class="chapter-pin"><span class="chapter-kicker">Chapter One</span>
+        <h2 class="chapter-title"><span class="mask-line"><span class="title-small">Ours to</span></span> <span class="mask-line script-line"><span class="script-word">Explore</span></span></h2>
+        <p class="chapter-text">Two campus buildings in Bawli Saaj, a library of more than 2,000 books, and six school buses connecting the surrounding areas — a campus built for young minds to discover.</p>
+      </div>
+      <figure class="chapter-visual parallax" data-speed="0.12"><img src="assets/building-wide.jpg" alt="EMPHSS campus, Bawli Saaj" loading="lazy"></figure>
+    </section>
+    <section class="chapter reveal" data-theme="cream" id="chapter-learn">
+      <div class="chapter-pin"><span class="chapter-kicker">Chapter Two</span>
+        <h2 class="chapter-title"><span class="mask-line"><span class="title-small">Ours to</span></span> <span class="mask-line script-line"><span class="script-word">Learn</span></span></h2>
+        <p class="chapter-text">From Nursery to Class 12, following the JKBOSE curriculum, guided by 25 teaching staff — learning that builds knowledge, confidence and character, every day from 8:00 am to 3:00 pm.</p>
+      </div>
+      <figure class="chapter-visual parallax" data-speed="0.12"><img src="assets/building-closeup.jpg" alt="English Medium Public Higher Secondary School Bawli" loading="lazy"></figure>
+    </section>
+    <section class="chapter reveal" data-theme="gold" id="chapter-achieve">
+      <div class="chapter-pin"><span class="chapter-kicker">Chapter Three</span>
+        <h2 class="chapter-title"><span class="mask-line"><span class="title-small">Ours to</span></span> <span class="mask-line script-line"><span class="script-word">Achieve</span></span></h2>
+        <p class="chapter-text">Excellence in Education Since 2002 — with 100% results in board classes in previous years. EMPHSS: Nurturing Minds. Building Futures.</p>
+      </div>
+      <figure class="chapter-visual parallax" data-speed="0.12"><img src="assets/building-wide2.jpg" alt="School campus on the hill, Bawli Saaj" loading="lazy"></figure>
+    </section>
+  </div>
+
+  <!-- ===== Animated photo collage: one photo becomes many as you scroll ===== -->
+  <section class="collage" id="collage" data-theme="navy" aria-label="Campus photo collage">
+    <div class="collage-sticky">
+      <div class="collage-head">
+        <span class="chapter-kicker">Our Campus</span>
+        <h2 class="collage-title"><span class="mask-line"><span class="title-small">One campus,</span></span> <span class="mask-line script-line"><span class="script-word">many moments</span></span></h2>
+        <p class="collage-sub">Keep scrolling — one photograph opens into the whole campus.</p>
+      </div>
+      <div class="collage-stage" id="collageStage">
+        <figure class="collage-photo p1"><img src="assets/building-wide2.jpg" alt="School campus on the hill"><figcaption>Campus on the hill</figcaption></figure>
+        <figure class="collage-photo p2"><img src="assets/building-wide.jpg" alt="School building, Bawli Saaj"><figcaption>School building</figcaption></figure>
+        <figure class="collage-photo p3"><img src="assets/building-closeup.jpg" alt="School name on the building"><figcaption>EMPHSS Bawli</figcaption></figure>
+        <figure class="collage-photo p4"><img src="assets/banner.jpg" alt="English Medium Public Higher Secondary School, Bawli Saaj"><figcaption>EMPHSS, Bawli Saaj</figcaption></figure>
+        <figure class="collage-photo p5 cap-top"><img src="assets/building-wide2.jpg" style="object-position:left center" alt="School campus, wide view"><figcaption>Campus — wide view</figcaption></figure>
+        <figure class="collage-photo p6 cap-top"><img src="assets/building-wide.jpg" style="object-position:right center" alt="School building, side view"><figcaption>School building — side view</figcaption></figure>
+        <figure class="collage-photo p7"><img src="assets/building-closeup.jpg" style="object-position:center top" alt="School name on the building, close view"><figcaption>EMPHSS Bawli — close view</figcaption></figure>
+        <figure class="collage-photo p8 cap-top"><img src="assets/banner.jpg" style="object-position:center bottom" alt="English Medium Public Higher Secondary School, Bawli Saaj"><figcaption>EMPHSS — Bawli Saaj</figcaption></figure>
+      </div>
+      <div class="collage-progress"><span id="collageBar"></span></div>
+      <p class="collage-hint" id="collageHint">Scroll to open the collage</p>
+    </div>
+  </section>
 
   <main class="container">
     <div id="sectionsWrap"></div>
 
     <section class="block reveal" id="gallery">
       <h2>Gallery</h2>
-      <p>Our school campus, Bawli Saaj.</p>
-      <div class="gallery" id="galleryGrid"></div>
+      <p>Our school campus, Bawli Saaj. Swipe or use the arrows to explore.</p>
+      <div class="carousel" id="galleryCarousel">
+        <button class="carousel-btn prev" type="button" onclick="carouselMove(-1)" aria-label="Previous photo">‹</button>
+        <div class="gallery" id="galleryGrid"></div>
+        <button class="carousel-btn next" type="button" onclick="carouselMove(1)" aria-label="Next photo">›</button>
+      </div>
+      <div class="carousel-dots" id="galleryDots" role="tablist" aria-label="Gallery photos"></div>
     </section>
 
     <section class="block reveal" id="notices">
@@ -119,7 +177,7 @@
 <!-- ================= ADMIN PANEL ================= -->
 <div id="adminView">
   <header class="site"><div class="header-in">
-    <div class="brand"><span class="logo-badge" aria-hidden="true">E</span><div><h1>EMPHSS — Admin Panel</h1><p>School Office • aethsham3@gmail.com</p></div></div>
+    <div class="brand"><span class="logo-shield" aria-hidden="true"><svg viewBox="0 0 64 76" width="40" height="48" role="img" aria-label="EMPHSS shield logo"><path d="M32 2 L60 10 V38 C60 56 48 68 32 74 C16 68 4 56 4 38 V10 Z" fill="#0b1f4b" stroke="#c9a227" stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="bold" fill="#f0d47c">E</text><text x="32" y="54" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" font-weight="bold" letter-spacing="1.5" fill="#ffffff">EMPHSS</text></svg></span><div><h1>EMPHSS — Admin Panel</h1><p>School Office • aethsham3@gmail.com</p></div></div>
     <nav class="main">
       <a href="#" onclick="logoutAdmin();return false;">Log out</a>
       <a href="#" onclick="location.hash='';showPublic();return false;">← View Website</a>
