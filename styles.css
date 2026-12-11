@@ -26,17 +26,28 @@
   --r-md:16px;
   --sans:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
   --serif:Georgia,'Times New Roman',serif;
+  --script:'Great Vibes','Snell Roundhand','Segoe Script','Brush Script MT',cursive;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-html,body{overflow-x:hidden}
+/* FIX 2026-12-11 (collage pin, second fix): overflow-x:hidden on html/body
+   turns the page into a scroll container in Chrome/Safari and breaks
+   position:sticky for every descendant — the collage stage scrolled away
+   instead of pinning. overflow-x:clip clips the same horizontal overflow
+   WITHOUT creating a scroll container, so sticky works. `hidden` stays
+   first as the fallback for browsers that do not understand `clip`
+   (an invalid value is ignored, so they keep `hidden`). */
+html,body{overflow-x:hidden;overflow-x:clip}
 body{
   margin:0;font-family:var(--sans);color:var(--ink);line-height:1.65;
   background:
     radial-gradient(900px 420px at 85% -80px,rgba(201,162,39,.14),transparent 60%),
     radial-gradient(700px 380px at -10% 22%,rgba(18,44,102,.10),transparent 60%),
     var(--bg);
-}
+  transition:background-color .8s ease}
+body[data-theme="navy"]{background-color:#071233}
+body[data-theme="cream"]{background-color:#f6efe0}
+body[data-theme="gold"]{background-color:#efe3bd}
 h1,h2,h3,h4{font-family:var(--sans);line-height:1.22;margin:0 0 .55rem;letter-spacing:-.01em}
 a{color:var(--navy-700)}
 img{max-width:100%;height:auto;display:block}
@@ -96,10 +107,12 @@ nav.main a.cta:hover{filter:brightness(1.07)}
 /* ---------- Hero : layered 3D depth ---------- */
 .hero{position:relative;background:var(--navy-950);color:#fff;overflow:hidden;
   min-height:560px;display:flex;align-items:flex-end}
-.hero-media{position:absolute;inset:-4% 0 0 0;overflow:hidden}
+.hero-media{position:absolute;inset:-4% 0 0 0;overflow:hidden;
+  animation:kenburns 24s ease-in-out infinite alternate}
 .hero-media img{width:100%;height:112%;object-fit:cover;object-position:center 32%;
-  transform:scale(1.06) translate(var(--px,0px),var(--py,0px));
+  transform:scale(1.06) translate(var(--px,0px),var(--py,0px)) translateY(var(--sy,0px));
   transition:transform .35s ease-out;will-change:transform}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.08)}}
 .hero-shade{position:absolute;inset:0;
   background:
     linear-gradient(180deg,rgba(4,10,30,.55) 0%,rgba(4,10,30,.28) 34%,rgba(4,10,30,.82) 74%,var(--navy-950) 100%),
@@ -318,4 +331,244 @@ th{color:var(--navy)}
     transition-duration:.01ms !important}
   html{scroll-behavior:auto}
   .reveal{opacity:1;transform:none}
+}
+
+/* ==========================================================================
+   GPS-style cinematic scroll storytelling (v3) — appended 2026-12-11.
+   Kinetic hero typography, mask reveals, staggered entrances, scroll-driven
+   photo collage, colour-theme transitions, sticky chapters, parallax,
+   gallery carousel. Pure CSS + vanilla JS hooks in app.js. No external
+   assets. Navy + gold school colours only.
+   ========================================================================== */
+
+/* ---------- Kinetic hero typography: words reveal one by one ---------- */
+.hero-text .word{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.hero-text .word-inner{display:inline-block;transform:translateY(110%) rotate(4deg);opacity:0;
+  animation:wordUp .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--wd,0s)}
+@keyframes wordUp{to{transform:translateY(0) rotate(0deg);opacity:1}}
+.hero-eyebrow,.hero-tag,.hero-motto,.hero-actions,.hero-chips{
+  animation:heroFade .9s ease both}
+.hero-eyebrow{animation-delay:.15s}
+.hero-tag{animation-delay:.55s}
+.hero-motto{animation-delay:.75s}
+.hero-actions{animation-delay:.9s}
+.hero-chips{animation-delay:1.05s}
+@keyframes heroFade{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- Scroll cue ---------- */
+.scroll-cue{display:inline-flex;flex-direction:column;align-items:center;gap:8px;
+  margin-top:34px;color:#ffe9a8;text-decoration:none;font-size:.8rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase}
+.scroll-cue-line{width:2px;height:44px;border-radius:2px;overflow:hidden;position:relative;
+  background:rgba(255,255,255,.25)}
+.scroll-cue-line::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;
+  background:var(--gold-400);animation:cueDrop 1.8s ease-in-out infinite}
+@keyframes cueDrop{0%{top:-40%}60%,100%{top:110%}}
+
+/* ---------- Staggered reveals ---------- */
+.reveal{transition-delay:var(--rd,0s)}
+.reveal .stagger{opacity:0;transform:translateY(24px);
+  transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);
+  transition-delay:calc(var(--rd,0s) + var(--sd,0s))}
+.reveal.in .stagger{opacity:1;transform:none}
+.reveal-left{opacity:0;transform:translateX(-36px)}
+.reveal-right{opacity:0;transform:translateX(36px)}
+.reveal-left.in,.reveal-right.in{opacity:1;transform:none}
+
+/* ---------- Masked heading lines ---------- */
+.mask-line{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+/* Script lines need extra room: Great Vibes has long descenders (the tail
+   of "p", "y", "g") that would clip inside the mask otherwise. */
+.mask-line.script-line{padding-bottom:.28em;margin-bottom:-.18em}
+.mask-line>span{display:block;transform:translateY(115%);
+  transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.in .mask-line>span,.reveal.in .mask-line>span{transform:translateY(0)}
+.mask-line:nth-child(2)>span{transition-delay:.12s}
+/* GPS-style headings: small-caps sans line + big flowing script word.
+   School navy/gold colours (not GPS blue/pink). */
+.title-small{display:block;font-family:var(--sans);font-size:.42em;font-weight:800;
+  letter-spacing:.3em;text-transform:uppercase;line-height:1.1}
+.script-word{display:block;font-family:var(--script);font-weight:400;
+  font-size:1.28em;line-height:1.25;padding:0 .08em .06em;
+  background:linear-gradient(120deg,#f7e08a,#c9a227 55%,#f0d47c);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.chapter[data-theme="cream"] .script-word{
+  background:linear-gradient(120deg,#b98f1d,#8a6d14 55%,#c9a227);
+  -webkit-background-clip:text;background-clip:text}
+.gold-word{background:linear-gradient(120deg,#f7e08a,#c9a227 60%,#f0d47c);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Story chapters: sticky scroll storytelling ---------- */
+.story{position:relative}
+.chapter{min-height:92vh;display:flex;align-items:center;gap:40px;
+  max-width:1120px;margin:0 auto;padding:90px 20px;position:relative}
+.chapter-pin{flex:1 1 46%;position:sticky;top:22vh;z-index:2}
+.chapter-kicker{display:inline-block;color:var(--gold-400);font-size:.82rem;font-weight:800;
+  letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px}
+.chapter[data-theme="cream"] .chapter-kicker{color:#a8821c}
+.chapter-title{font-size:clamp(2.2rem,6vw,4rem);font-weight:800;line-height:1.05;
+  color:#fff;margin:0 0 18px;letter-spacing:-.02em}
+.chapter[data-theme="cream"] .chapter-title{color:var(--navy)}
+.chapter-text{font-size:clamp(1.02rem,2vw,1.22rem);line-height:1.7;color:#dfe6f5;max-width:520px}
+.chapter[data-theme="cream"] .chapter-text{color:#3d4a63}
+.chapter-visual{flex:1 1 54%;margin:0;border-radius:26px;overflow:hidden;
+  box-shadow:0 30px 70px rgba(0,0,0,.45);will-change:transform}
+.chapter-visual img{width:100%;height:64vh;min-height:380px;object-fit:cover;
+  transition:transform .6s ease}
+.chapter-visual:hover img{transform:scale(1.05)}
+
+/* ---------- Scroll-driven photo collage ---------- */
+/* PIN CONTRACT (FIX 2026-12-11, second fix): the pin is
+   section.collage (height 260vh = the scroll runway) >
+   div.collage-sticky (position:sticky; top:0; height:100vh/100svh).
+   Sticky ONLY works when no ancestor creates a scroll container or a
+   new containing block. Ancestor chain: html > body > #publicView >
+   section.collage > .collage-sticky.
+   - #publicView has NO overflow/transform/filter/will-change rules.
+   - The sticky-breaker was `html,body{overflow-x:hidden}` — now
+     overflow-x:clip (see the note at the top of this file).
+   - Parallax only touches .parallax[data-speed] chapter visuals and the
+     hero image; the reveal transform only applies to .reveal elements,
+     and the collage section is not one — so no ancestor of
+     .collage-sticky is transformed or filtered.
+   The JS spread (initCollage) still writes plain pixel transforms — no
+   calc()/var() maths in CSS — and progress now reaches 1 over the first
+   85% of the runway, so the finished 4x2 grid holds on screen for the
+   last ~15% instead of flashing at the exact moment the pin releases. */
+.collage{height:260vh;position:relative;background:var(--navy-950)}
+.collage-sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;overflow:hidden;padding:80px 20px 40px}
+.collage-head{text-align:center;position:relative;z-index:5;margin-bottom:26px}
+.collage-title{font-size:clamp(1.9rem,5vw,3.2rem);font-weight:800;color:#fff;margin:0 0 10px}
+/* FIX: the title uses .mask-line spans (translateY(115%) until an .in
+   ancestor reveals them). The collage section is not .reveal, so nothing
+   ever added .in and the heading stayed hidden. initCollage now adds
+   .in to the section when it enters view; this rule reveals the title. */
+.collage.in .mask-line>span{transform:translateY(0)}
+.collage-sub{color:#c6d0e6;margin:0;font-size:1rem}
+.collage-stage{position:relative;width:min(1060px,94vw);height:min(56vh,520px)}
+.collage-photo{position:absolute;inset:0;margin:0;border-radius:18px;overflow:hidden;
+  border:3px solid rgba(255,255,255,.92);
+  box-shadow:0 18px 44px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.3);
+  will-change:transform,opacity;
+  transition:box-shadow .3s ease}
+.collage-photo img{width:100%;height:100%;object-fit:cover}
+/* FIX 2026-12-11 (caption clipping): the caption used to sit flush on the
+   tile's bottom edge (bottom:0) while the whole figure — caption included —
+   is scaled down by JS to tile size (scale ~0.24 x ~0.49), so the caption
+   text rendered squished AND its bottom half was cut by the tile's
+   overflow:hidden at the tile's bottom edge. The caption is now an inset
+   chip anchored 10px inside the tile's bottom-left corner, and JS
+   counter-scales it (scale(1/sx,1/sy), origin left bottom) so it renders
+   at natural readable size. --capx/--capy are the 10px visual insets
+   expressed in the figure's local coordinates; --capw is the caption's
+   visual width (tile width minus insets). Fallbacks keep the
+   reduced-motion static grid working (no JS vars there). */
+.collage-photo figcaption{position:absolute;left:var(--capx,10px);bottom:var(--capy,10px);
+  width:var(--capw,calc(100% - 20px));padding:9px 12px;
+  color:#fff;font-weight:700;font-size:.95rem;line-height:1.35;
+  background:linear-gradient(180deg,rgba(4,10,30,.55),rgba(4,10,30,.88));
+  border-radius:10px;opacity:0;transition:opacity .4s ease;
+  transform:scale(var(--csx,1),var(--csy,1));transform-origin:left bottom}
+/* FIX 2026-12-11 (mosaic caption overlap): captions sit inside their
+   figure, and a figure is one stacking context — a neighbouring photo
+   with a higher z-index paints over the WHOLE figure, caption included,
+   so no z-index on the caption itself can save it. Three tiles had their
+   bottom caption covered in the finished mosaic: p5 "Campus — wide view"
+   (covered by p7, z7 > z6), p6 "School building — side view" (covered by
+   centre p1, z8 > z7), p8 "EMPHSS — Bawli Saaj" (covered by p1 and p3).
+   Those three tiles get .cap-top: the caption moves to the TOP edge of
+   the tile, a corner no higher-z neighbour overlaps (checked by geometry:
+   p5 top is clear of p1/p7, p6 top is clear of p1, p8 top is clear — p8
+   itself is z7, above p3's z6). The other five tiles keep bottom captions
+   (their bottoms are clear). Same --capx/--capy/--capw counter-scale
+   vars apply; only the anchor corner and transform origin change. */
+.collage-photo.cap-top figcaption{top:var(--capy,10px);bottom:auto;transform-origin:left top}
+.collage-photo:hover{box-shadow:0 30px 70px rgba(0,0,0,.6),0 6px 18px rgba(0,0,0,.35)}
+.collage-stage.open .collage-photo figcaption{opacity:1}
+.collage-progress{width:min(420px,70vw);height:4px;border-radius:4px;margin-top:26px;
+  background:rgba(255,255,255,.18);overflow:hidden}
+.collage-progress span{display:block;height:100%;width:0;background:var(--gold-grad)}
+.collage-hint{color:#9fb0d0;font-size:.85rem;margin:10px 0 0;letter-spacing:.06em}
+/* Short screens: shrink the stage so head + stage + bar + hint all fit
+   inside the pinned 100vh viewport instead of clipping at the bottom. */
+@media (max-height:720px){
+  .collage-sticky{padding-top:64px}
+  .collage-stage{height:50vh}
+}
+
+/* ---------- Theme-aware content sections ---------- */
+section.block[data-theme="navy"]{background:linear-gradient(180deg,#0b1f4b,#071233);color:#e8edf8;border-color:#122c66}
+section.block[data-theme="navy"] h2{color:#fff}
+section.block[data-theme="navy"] h3{color:var(--gold-300)}
+section.block[data-theme="navy"] p,section.block[data-theme="navy"] li{color:#dbe3f2}
+section.block[data-theme="cream"]{background:linear-gradient(180deg,#fffdf6,#f6efe0)}
+section.block[data-theme="gold"]{background:linear-gradient(180deg,#fdf6dd,#f3e6b8)}
+
+/* ---------- Gallery carousel ---------- */
+.carousel{position:relative}
+.carousel .gallery{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;padding:6px 2px 14px;scrollbar-width:thin}
+.carousel .gallery figure{flex:0 0 min(78%,520px);scroll-snap-align:center}
+.carousel-btn{position:absolute;top:38%;z-index:5;width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.6);background:rgba(7,18,51,.75);color:#f0d47c;
+  font-size:1.6rem;line-height:1;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35);
+  transition:transform .2s ease,background .2s ease}
+.carousel-btn:hover{transform:scale(1.1);background:var(--navy)}
+.carousel-btn.prev{left:6px}
+.carousel-btn.next{right:6px}
+.carousel-dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.carousel-dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  background:#c3cede;transition:transform .2s ease,background .2s ease}
+.carousel-dots button.active{background:var(--gold);transform:scale(1.35)}
+
+/* ---------- Logo shield ---------- */
+.logo-shield{flex:0 0 auto;display:flex;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4));
+  transition:transform .3s ease}
+.brand:hover .logo-shield{transform:rotate(-3deg) scale(1.05)}
+
+/* ---------- Parallax hooks ---------- */
+.parallax{will-change:transform}
+
+/* ---------- Mobile: chapters + collage ---------- */
+@media (max-width:760px){
+  .chapter{flex-direction:column;min-height:0;padding:64px 20px;gap:24px}
+  .chapter-pin{position:static;top:auto}
+  .chapter-visual img{height:300px;min-height:0}
+  .collage{height:230vh}
+  .collage-stage{height:52vh}
+  .collage-head{margin-bottom:14px}
+  .collage-photo figcaption{font-size:.8rem;padding:7px 10px}
+  .carousel .gallery figure{flex-basis:86%}
+  .carousel-btn{width:40px;height:40px}
+  .scroll-cue{margin-top:26px}
+  /* Script headings stay readable on phones (this block comes after the
+     base .chapter-title/.script-word rules, so it wins on mobile). */
+  .script-word{font-size:1.15em}
+  .chapter-title{font-size:clamp(1.9rem,7vw,2.4rem)}
+  .collage-title{font-size:clamp(1.7rem,6vw,2.2rem)}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-media{animation:none}
+  .hero-text .word-inner{animation:none;transform:none;opacity:1}
+  .hero-eyebrow,.hero-tag,.hero-motto,.hero-actions,.hero-chips{animation:none}
+  .scroll-cue-line::after{animation:none}
+  .collage{height:auto}
+  .collage-sticky{position:static;height:auto}
+  /* Reduced motion: show the full 8-photo collage statically as a
+     staggered mosaic (same scrapbook feel, no scroll animation). */
+  .collage-stage{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:95px;gap:10px;height:auto}
+  .collage-photo{position:relative;inset:auto;height:95px;transform:none !important;opacity:1 !important}
+  .collage-photo:nth-child(1){grid-column:span 2;grid-row:span 2;height:auto}
+  .collage-photo:nth-child(2){grid-row:span 2;height:auto}
+  .collage-photo:nth-child(4){grid-row:span 2;height:auto}
+  .collage-photo:nth-child(5){grid-column:span 2}
+  .collage-photo figcaption{opacity:1}
+  .collage-progress,.collage-hint{display:none}
+  .chapter-pin{position:static}
+}
+@media (prefers-reduced-motion:reduce) and (max-width:760px){
+  .collage-stage{grid-template-columns:repeat(2,1fr);grid-auto-rows:110px}
+  .collage-photo:nth-child(1){grid-column:span 2}
+  .collage-photo:nth-child(5){grid-column:span 1}
 }
