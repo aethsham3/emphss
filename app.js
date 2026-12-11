@@ -103,7 +103,7 @@ function renderPublic() {
   var el;
   el = document.getElementById('siteName'); if (el) el.textContent = s.schoolName;
   el = document.getElementById('siteShort'); if (el) el.textContent = s.shortName + '  •  ' + s.tagline;
-  el = document.getElementById('heroTitle'); if (el) el.textContent = s.schoolName + ', ' + s.shortName;
+  el = document.getElementById('heroTitle'); if (el) { el.textContent = s.schoolName + ', ' + s.shortName; splitHeroTitle(el); }
   el = document.getElementById('heroTag'); if (el) el.textContent = s.tagline;
   el = document.getElementById('heroMotto'); if (el) el.textContent = '“' + s.motto + '”';
   el = document.getElementById('admissionsBadge'); if (el) el.textContent = s.admissionsText;
@@ -127,10 +127,12 @@ function renderPublic() {
   }
   var wrap = document.getElementById('sectionsWrap');
   if (wrap) {
-    wrap.innerHTML = data.sections.filter(function (sec) { return !sec.hidden; }).map(function (sec) {
-      var img = sec.image ? '<img class="section-img" src="' + esc(sec.image) + '" alt="' + esc(sec.imageTitle || sec.title) + '">' : '';
-      return '<section class="block reveal" id="sec-' + esc(sec.id) + '"><h2>' + esc(sec.title) + '</h2>' + img + paras(sec.body) + bullets(sec.bullets) + '</section>';
+    var themes = ['cream', 'navy', 'gold'];
+    wrap.innerHTML = data.sections.filter(function (sec) { return !sec.hidden; }).map(function (sec, i) {
+      var img = sec.image ? '<img class="section-img parallax" data-speed="0.06" src="' + esc(sec.image) + '" alt="' + esc(sec.imageTitle || sec.title) + '">' : '';
+      return '<section class="block reveal" data-theme="' + themes[i % 3] + '" id="sec-' + esc(sec.id) + '"><h2 class="mask-title">' + esc(sec.title) + '</h2>' + img + paras(sec.body) + bullets(sec.bullets) + '</section>';
     }).join('');
+    wrap.querySelectorAll('h2.mask-title').forEach(wrapHeadingWords);
   }
   var gal = document.getElementById('galleryGrid');
   if (gal) {
@@ -150,6 +152,272 @@ function renderPublic() {
   }
   if (typeof observeReveals === 'function') observeReveals();
   if (typeof initTilt === 'function') initTilt();
+  if (typeof initCarousel === 'function') initCarousel();
+  if (typeof initThemeObserver === 'function') initThemeObserver();
+}
+
+/* ---------- Cinematic motion: kinetic type, themes, collage, parallax ---------- */
+function splitHeroTitle(el) {
+  if (!el || REDUCED_MOTION) return;
+  var words = el.textContent.split(/\s+/).filter(Boolean);
+  el.innerHTML = words.map(function (w, i) {
+    return '<span class="word"><span class="word-inner" style="--wd:' + (0.08 + i * 0.07).toFixed(2) + 's">' + esc(w) + '</span></span>';
+  }).join(' ');
+}
+function wrapHeadingWords(h2) {
+  if (!h2 || REDUCED_MOTION || h2.dataset.wrapped) return;
+  h2.dataset.wrapped = '1';
+  var words = h2.textContent.split(/\s+/).filter(Boolean);
+  h2.innerHTML = words.map(function (w) {
+    return '<span class="mask-line" style="display:inline-block"><span>' + esc(w) + '</span></span>';
+  }).join(' ');
+}
+var themeObserver = null, themeInit = false;
+function initThemeObserver() {
+  if (REDUCED_MOTION || !('IntersectionObserver' in window)) return;
+  if (!themeObserver) {
+    themeObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var t = entry.target.getAttribute('data-theme');
+          if (t) document.body.setAttribute('data-theme', t);
+        }
+      });
+    }, { threshold: 0.35 });
+  }
+  themeInit = true;
+  document.querySelectorAll('[data-theme]:not([data-t-observed])').forEach(function (el) {
+    el.setAttribute('data-t-observed', '1');
+    themeObserver.observe(el);
+  });
+}
+/* Collage: one centred photo spreads into an 8-photo 4x2 grid on scroll.
+   FIX 2026-12-11: the old version set a --cp custom property and let CSS
+   compute transforms with calc(var(--cp) * -26%) / scale(calc(...)).
+   Multiplying a percentage by an unregistered custom property is invalid
+   CSS, so browsers dropped the transform entirely — every photo stayed
+   stacked at inset:0 behind photo 1 and the section felt stuck.
+   This version computes plain pixel transforms in JS (no calc/var maths
+   in CSS) and writes them straight onto each photo's inline style. */
+function initCollage() {
+  var sec = document.getElementById('collage');
+  var stage = document.getElementById('collageStage');
+  var bar = document.getElementById('collageBar');
+  var hint = document.getElementById('collageHint');
+  if (!sec || !stage) return;
+  var photos = Array.prototype.slice.call(stage.querySelectorAll('.collage-photo'));
+  if (!photos.length) return;
+  /* GPS-style staggered mosaic (redesign 2026-12-11): NOT a uniform grid.
+     Each photo has its own target rect (centre x/y as fractions of the
+     stage, width/height as fractions) plus a slight rotation, so the
+     finished state looks like a scrapbook mosaic: different sizes,
+     vertical offsets, slight overlaps, centre photo biggest. Photos fly
+     out from the centre stack in different directions as you scroll.
+     z: centre photo on top, neighbours just below it.
+     Mobile (<600px stage width) uses a 2-column staggered mosaic so
+     tiles stay big enough for readable captions on a phone. */
+  var MOSAIC = [
+    /* cx, cy, w, h, rot(deg), z — desktop */
+    { cx: 0.50, cy: 0.50, w: 0.40, h: 0.66, rot: -1.0, z: 8 },  /* p1 centre hero */
+    { cx: 0.14, cy: 0.24, w: 0.27, h: 0.44, rot: -2.0, z: 6 },  /* p2 top-left tall */
+    { cx: 0.86, cy: 0.22, w: 0.27, h: 0.40, rot: 1.5, z: 6 },   /* p3 top-right */
+    { cx: 0.15, cy: 0.76, w: 0.29, h: 0.44, rot: 1.0, z: 6 },   /* p4 bottom-left */
+    { cx: 0.85, cy: 0.78, w: 0.29, h: 0.42, rot: -1.5, z: 6 },  /* p5 bottom-right */
+    { cx: 0.33, cy: 0.16, w: 0.21, h: 0.30, rot: 2.0, z: 7 },   /* p6 top-mid small */
+    { cx: 0.68, cy: 0.85, w: 0.23, h: 0.30, rot: -2.0, z: 7 },  /* p7 bottom-mid small */
+    { cx: 0.64, cy: 0.15, w: 0.22, h: 0.28, rot: 1.0, z: 7 }    /* p8 top-centre small */
+  ];
+  var MOSAIC_MOBILE = [
+    /* 2-column staggered mosaic for phones: big readable tiles, all
+       rects kept fully inside the stage (cx±w/2, cy±h/2 within 0–1). */
+    { cx: 0.25, cy: 0.13, w: 0.50, h: 0.24, rot: -1.0, z: 8 },
+    { cx: 0.76, cy: 0.14, w: 0.46, h: 0.22, rot: 1.5, z: 6 },
+    { cx: 0.24, cy: 0.38, w: 0.45, h: 0.22, rot: 1.0, z: 6 },
+    { cx: 0.75, cy: 0.40, w: 0.47, h: 0.23, rot: -1.5, z: 6 },
+    { cx: 0.26, cy: 0.63, w: 0.49, h: 0.24, rot: -1.5, z: 6 },
+    { cx: 0.74, cy: 0.65, w: 0.45, h: 0.22, rot: 1.0, z: 7 },
+    { cx: 0.25, cy: 0.88, w: 0.46, h: 0.22, rot: 1.5, z: 7 },
+    { cx: 0.75, cy: 0.88, w: 0.47, h: 0.22, rot: -1.0, z: 7 }
+  ];
+  var lastP = -1, ticking = false;
+
+  function apply(p) {
+    // p: 0 = one centred photo, 1 = full staggered mosaic. Eased for spread.
+    var e = p * p * (3 - 2 * p); // smoothstep
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var layout = w < 600 ? MOSAIC_MOBILE : MOSAIC;
+    photos.forEach(function (ph, i) {
+      var t = layout[i] || layout[0];
+      var tileW = t.w * w, tileH = t.h * h;
+      var sx = 1 - e * (1 - tileW / w);   // element is full-stage; shrink to tile width
+      var sy = 1 - e * (1 - tileH / h);   // shrink to tile height (cover img crops, never stretches)
+      var tx = e * (t.cx * w - w / 2);
+      var ty = e * (t.cy * h - h / 2);
+      var rot = (e * t.rot).toFixed(2);
+      ph.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) rotate(' + rot + 'deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+      // Photo 1 is always visible; the other 7 fade in as they leave the stack.
+      ph.style.opacity = i === 0 ? '1' : Math.min(Math.max(p * 2.2, 0), 1).toFixed(3);
+      ph.style.zIndex = String(t.z);
+      // Caption fix 2026-12-11 (kept, now per-photo): the caption is a child
+      // of the scaled figure, so without counter-scaling it renders squished
+      // with its bottom flush on the tile edge, half-clipped by the tile's
+      // overflow:hidden. Counter-scale it back to natural size and anchor
+      // it 10px inside the tile's bottom-left corner, using THIS tile's
+      // own sx/sy (mosaic tiles all have different sizes).
+      if (REDUCED_MOTION) {
+        ph.style.setProperty('--csx', '1');
+        ph.style.setProperty('--csy', '1');
+        ph.style.setProperty('--capx', '10px');
+        ph.style.setProperty('--capy', '10px');
+        ph.style.setProperty('--capw', 'calc(100% - 20px)');
+      } else {
+        ph.style.setProperty('--csx', (1 / sx).toFixed(3));
+        ph.style.setProperty('--csy', (1 / sy).toFixed(3));
+        ph.style.setProperty('--capx', (10 / sx).toFixed(1) + 'px');
+        ph.style.setProperty('--capy', (10 / sy).toFixed(1) + 'px');
+        ph.style.setProperty('--capw', Math.max(tileW - 20, 40).toFixed(1) + 'px');
+      }
+    });
+    stage.classList.toggle('open', p > 0.85);
+    if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
+    if (hint) hint.textContent = p >= 1 ? 'Campus collage — 8 moments' : (p > 0 ? 'Opening the collage…' : 'Scroll to open the collage');
+  }
+  var sticky = sec.querySelector('.collage-sticky');
+  var pinFallback = false; // latched on only if position:sticky ever fails live
+  function measure() {
+    var r = sec.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    // Heading reveal: the collage title uses .mask-line spans, which stay
+    // translated out of view until an .in ancestor exists. The section is
+    // not .reveal, so observeReveals() never touches it — add .in here.
+    if (r.top < vh && r.bottom > 0) sec.classList.add('in');
+    if (REDUCED_MOTION) { apply(1); return; } // static open collage (CSS grid handles layout)
+    var total = r.height - vh; // scroll distance across the sticky section
+    var p;
+    if (total <= 0) { p = r.bottom <= vh ? 1 : 0; } // section shorter than viewport: open once passed
+    // Reach p=1 over the first 85% of the runway so the finished 4x2 grid
+    // holds pinned on screen for the last ~15% (p=1 otherwise coincides
+    // exactly with the moment the pin releases, so the full grid would
+    // only flash for an instant).
+    else { p = Math.min(Math.max(-r.top / (total * 0.85), 0), 1); }
+    if (p !== lastP) { lastP = p; apply(p); }
+    // SAFETY NET for the pin: if the sticky stage has scrolled above the
+    // viewport while the section still spans it, sticky failed in this
+    // browser — latch the stage to position:fixed until the section ends.
+    // (Root fix is CSS: html/body use overflow-x:clip, not hidden, which
+    // was the scroll container breaking sticky. This only fires if some
+    // other browser still breaks it.)
+    if (sticky && !pinFallback && r.top < -4 && r.bottom > vh && sticky.getBoundingClientRect().top < -4) {
+      pinFallback = true;
+      sticky.style.position = 'fixed';
+      sticky.style.top = '0';
+      sticky.style.left = '0';
+      sticky.style.right = '0';
+      sticky.style.zIndex = '5';
+    } else if (pinFallback && (r.top >= 0 || r.bottom <= vh)) {
+      pinFallback = false;
+      sticky.style.position = '';
+      sticky.style.top = '';
+      sticky.style.left = '';
+      sticky.style.right = '';
+      sticky.style.zIndex = '';
+      requestMeasure();
+    }
+  }
+  function requestMeasure() {
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; measure(); }); }
+  }
+  window.addEventListener('scroll', requestMeasure, { passive: true });
+  window.addEventListener('resize', requestMeasure);
+  window.addEventListener('orientationchange', requestMeasure);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) requestMeasure(); });
+  // Safety nets so a missed scroll event can never leave the collage stuck:
+  // measure once now, again after layout settles, and whenever the section
+  // scrolls into view (covers jump-links / restored scroll positions).
+  measure();
+  setTimeout(measure, 400);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { sec.classList.add('in'); requestMeasure(); } });
+    }, { threshold: 0 }).observe(sec);
+  }
+}
+var carouselInit = false;
+function initCarousel() {
+  var grid = document.getElementById('galleryGrid');
+  var dots = document.getElementById('galleryDots');
+  if (!grid || !dots || carouselInit) return;
+  carouselInit = true;
+  function buildDots() {
+    var figs = grid.querySelectorAll('figure');
+    dots.innerHTML = '';
+    figs.forEach(function (f, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Photo ' + (i + 1));
+      b.addEventListener('click', function () { carouselGo(i); });
+      dots.appendChild(b);
+    });
+    markDot();
+  }
+  function markDot() {
+    var figs = grid.querySelectorAll('figure');
+    if (!figs.length) return;
+    var idx = Math.round(grid.scrollLeft / (figs[0].offsetWidth + 18));
+    dots.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('active', i === idx); });
+  }
+  grid.addEventListener('scroll', markDot, { passive: true });
+  buildDots();
+  // Rebuild dots after gallery re-renders (admin edits).
+  new MutationObserver(function () { buildDots(); }).observe(grid, { childList: true });
+}
+function carouselGo(i) {
+  var grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+  var figs = grid.querySelectorAll('figure');
+  if (!figs.length) return;
+  var n = ((i % figs.length) + figs.length) % figs.length;
+  grid.scrollTo({ left: n * (figs[0].offsetWidth + 18), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+}
+function carouselMove(dir) {
+  var grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+  var figs = grid.querySelectorAll('figure');
+  if (!figs.length) return;
+  var idx = Math.round(grid.scrollLeft / (figs[0].offsetWidth + 18));
+  carouselGo(idx + dir);
+}
+function initParallaxScroll() {
+  if (REDUCED_MOTION) return;
+  var heroImg = document.getElementById('heroImg');
+  var hero = document.getElementById('hero');
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var y = window.scrollY;
+    if (hero && heroImg && y < hero.offsetHeight + 200) {
+      heroImg.style.setProperty('--sy', (y * 0.18).toFixed(1) + 'px');
+    }
+    document.querySelectorAll('.parallax[data-speed]').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      var off = (r.top + r.height / 2 - window.innerHeight / 2) * parseFloat(el.dataset.speed || '0.06');
+      el.style.transform = 'translateY(' + (-off).toFixed(1) + 'px)';
+    });
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+}
+function observeStatsCounters() {
+  var bar = document.getElementById('statsBar');
+  if (!bar) { animateCounters(); return; }
+  if (REDUCED_MOTION || !('IntersectionObserver' in window)) { animateCounters(); return; }
+  new IntersectionObserver(function (entries, obs) {
+    entries.forEach(function (e) { if (e.isIntersecting) { animateCounters(); obs.disconnect(); } });
+  }, { threshold: 0.3 }).observe(bar);
 }
 
 /* ---------- Motion: scroll-reveal, animated counters, 3D tilt, parallax ---------- */
@@ -517,10 +785,12 @@ document.addEventListener('DOMContentLoaded', function () {
   renderPublic();
   bindAdmissionForm();
   observeReveals();
-  animateCounters();
+  observeStatsCounters();
   initTilt();
   initHeroParallax();
   initScrollProgress();
+  initCollage();
+  initParallaxScroll();
   var sf = document.getElementById('setupForm'); if (sf) sf.addEventListener('submit', handleSetup);
   var lf = document.getElementById('loginForm'); if (lf) lf.addEventListener('submit', handleLogin);
   var cf = document.getElementById('changePassForm'); if (cf) cf.addEventListener('submit', handleChangePass);
